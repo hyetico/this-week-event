@@ -1,4 +1,5 @@
 import type { SeoulEvent, SeoulEventRaw } from './types';
+import { cacheLife } from 'next/cache';
 
 const BASE_URL = 'http://openapi.seoul.go.kr:8088';
 
@@ -64,6 +65,9 @@ export function getThisWeekRange(today = new Date()) {
 
 /** 이번 주에 하루라도 열리는 행사만 골라요. */
 export async function getThisWeekEvents(): Promise<SeoulEvent[]> {
+    'use cache';
+    cacheLife('hours'); // 몇 시간마다 다시 계산
+
     const { start, end } = getThisWeekRange();
     const events = await getEvents();
     return events.filter((event) => event.startDate <= end && event.endDate >= start);
